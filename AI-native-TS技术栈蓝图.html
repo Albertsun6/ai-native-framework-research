@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-native TypeScript 技术栈蓝图</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root { --ink:#1f2328; --muted:#656d76; --line:#d0d7de; --bg:#ffffff; --soft:#f6f8fa; --accent:#0969da; }
+  html { scroll-behavior:smooth; }
+  body { color:var(--ink); background:var(--bg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","PingFang SC",Helvetica,Arial,sans-serif; line-height:1.7; }
+  .prose h2 { font-size:1.5rem; font-weight:700; margin:2.2rem 0 .9rem; padding-bottom:.4rem; border-bottom:2px solid var(--line); scroll-margin-top:84px; }
+  .prose h3 { font-size:1.15rem; font-weight:650; margin:1.6rem 0 .6rem; color:#24292f; }
+  .prose p { margin:.7rem 0; }
+  .prose ul,.prose ol { margin:.6rem 0; padding-left:1.3rem; } .prose ul{list-style:disc;} .prose ol{list-style:decimal;}
+  .prose li { margin:.35rem 0; }
+  .prose code { background:var(--soft); padding:.12rem .35rem; border-radius:4px; font-size:.85em; }
+  pre { background:#0d1117; color:#e6edf3; padding:1rem; border-radius:8px; overflow-x:auto; font-size:.82rem; line-height:1.5; margin:1rem 0; }
+  pre code { background:none; color:inherit; padding:0; }
+  .prose a { color:var(--accent); text-decoration:none; } .prose a:hover { text-decoration:underline; }
+  table { border-collapse:collapse; width:100%; font-size:.88rem; }
+  th,td { border:1px solid var(--line); padding:.5rem .6rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-weight:650; position:sticky; top:0; }
+  tbody tr:hover { background:#f0f6ff; }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; margin:1rem 0; }
+  .tablewrap table { border:0; } .tablewrap th,.tablewrap td { border-left:0; border-right:0; }
+  .pill { display:inline-block; font-size:.72rem; font-weight:650; padding:.12rem .5rem; border-radius:999px; white-space:nowrap; }
+  .pill-ok { background:#dafbe1; color:#1a7f37; } .pill-warn { background:#fff8c5; color:#9a6700; } .pill-muted { background:#eaeef2; color:#57606a; } .pill-bad { background:#ffebe9; color:#cf222e; }
+  .toc a { display:block; padding:.25rem .5rem; color:var(--muted); font-size:.85rem; border-left:2px solid transparent; }
+  .toc a:hover { color:var(--accent); } .toc a.active { color:var(--accent); border-left-color:var(--accent); background:var(--soft); font-weight:600; }
+  blockquote { border-left:4px solid var(--accent); background:#ddf4ff; margin:1rem 0; padding:.6rem 1rem; border-radius:0 6px 6px 0; font-size:.9rem; }
+  .mermaid { background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:1rem; margin:1rem 0; text-align:center; }
+  @media print { .no-print{display:none!important;} aside{display:none!important;} main{max-width:100%!important;} body{font-size:11pt;} pre{white-space:pre-wrap;} }
+</style>
+</head>
+<body x-data="{ active:'phil' }">
+
+<header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b" style="border-color:var(--line)">
+  <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-3 flex-wrap">
+    <span class="font-bold text-[15px]">AI-native TypeScript 技术栈蓝图</span>
+    <span class="pill pill-ok">主力语言：TS</span>
+    <span class="pill pill-muted">2026-06-27</span>
+    <span class="pill pill-warn">置信度：中高（含取舍判断）</span>
+    <button onclick="window.print()" class="ml-auto text-sm px-3 py-1 rounded border hover:bg-gray-50" style="border-color:var(--line)">🖨 打印 / PDF</button>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 flex gap-8">
+  <aside class="no-print hidden lg:block w-56 shrink-0">
+    <nav class="toc sticky top-20 py-4">
+      <div class="text-xs font-bold text-gray-400 uppercase mb-1 px-2">目录</div>
+      <a href="#phil" :class="active==='phil'&&'active'">一句话哲学</a>
+      <a href="#stack" :class="active==='stack'&&'active'">默认栈（已核实）</a>
+      <a href="#arch" :class="active==='arch'&&'active'">架构分层</a>
+      <a href="#template" :class="active==='template'&&'active'">Agent-ready 模板</a>
+      <a href="#erp" :class="active==='erp'&&'active'">开源 ERP：集成</a>
+      <a href="#boundary" :class="active==='boundary'&&'active'">边界：什么不塞</a>
+      <a href="#risk" :class="active==='risk'&&'active'">反模式与风险</a>
+      <a href="#firstweek" :class="active==='firstweek'&&'active'">落地：第一周</a>
+      <a href="#meta" :class="active==='meta'&&'active'">Metadata / 来源</a>
+    </nav>
+  </aside>
+
+  <main class="prose min-w-0 flex-1 py-6">
+    <h1 class="text-2xl font-extrabold mb-1">AI-native TypeScript 技术栈蓝图</h1>
+    <p class="text-sm" style="color:var(--muted)">给"用 Claude Code 建大部分未来软件"的人 · 工具均核实到 2026-06 当前版本/license</p>
+
+    <section id="phil"><h2>一句话哲学</h2>
+      <blockquote>
+        <b>标准化「语言 + 约定 + Claude Code 反馈回路」，不要标准化「框架」。</b><br>
+        框架可替换、ERP 走集成、异构件用事件拼。这样你拿到 all-in-one 80% 的好处（一致性 / 复用 / AI 命中率高），不被任何单一框架绑死。
+      </blockquote>
+    </section>
+
+    <section id="stack"><h2>一、默认栈（2026 当前，已核实版本/license）</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>层</th><th>首选</th><th>备选</th><th>License / 现状</th><th>为何 AI 友好</th></tr></thead>
+        <tbody>
+          <tr><td><b>运行时</b></td><td><b>Node.js LTS</b>（生产）</td><td>Bun 1.3（开发提速）</td><td>OpenJS，30 月 LTS</td><td>生态/版本漂移风险最低；Bun 开发+Node 生产</td></tr>
+          <tr><td><b>Monorepo</b></td><td><b>Turborepo + pnpm</b></td><td>Nx（强 codegen 时）</td><td>MIT，turbo 2.10 / nx 23</td><td>单文件配置+远端缓存；Nx generators+MCP 让 agent 复用脚手架</td></tr>
+          <tr><td><b>后端框架</b></td><td><b>NestJS</b>（长期主干）</td><td><b>Encore.ts</b>（新建/infra-from-code）</td><td>NestJS MIT v11.1 / Encore.ts <b>MPL-2.0</b> v1.57</td><td>NestJS 语料第一=Claude 最懂、零锁定；Encore 自带 MCP+LLM 指令</td></tr>
+          <tr><td><b>ORM / DB</b></td><td><b>Drizzle</b></td><td>Prisma 7</td><td>Drizzle Apache-2.0 v0.45</td><td><b>无 codegen</b>（避免 type drift）、类型直接推断、SQL-close 低魔法</td></tr>
+          <tr><td><b>校验 / 类型</b></td><td><b>Zod v4 + tRPC v11</b>；ts-rest（对外）</td><td>TypeBox（高吞吐）</td><td>MIT；Zod v4 / tRPC v11 stable</td><td>端到端类型安全=agent 跨服务调用有编译期反馈</td></tr>
+          <tr><td><b>EDA / 持久执行</b></td><td><b>Temporal</b>（重型 Saga）</td><td><b>Inngest</b>（轻）/ Dapr Workflow</td><td>Temporal TS <b>MIT</b> v1.18；⚠️ Inngest 引擎 <b>SSPL</b>（SDK Apache）</td><td>workflow-as-code，重试/补偿下沉 runtime</td></tr>
+          <tr><td><b>消息底座</b></td><td><b>NATS/JetStream</b> 或 <b>Kafka</b></td><td>Redis Streams</td><td>Apache-2.0</td><td>成熟 TS client；JetStream 轻、Kafka 重生态</td></tr>
+          <tr><td><b>测试</b></td><td><b>Vitest</b></td><td>Jest（仅遗留）</td><td>MIT</td><td>watch ~0.3s=<b>快反馈回路</b>，agent 跑测试自纠最关键</td></tr>
+          <tr><td><b>跨切运行时</b></td><td><b>Dapr</b></td><td>—</td><td>Apache-2.0，CNCF 毕业</td><td>声明式 building-block，把 EDA 横切移出业务码</td></tr>
+        </tbody>
+      </table></div>
+      <blockquote>
+        <b>唯一剩下的真分叉 — NestJS vs Encore.ts</b><br>
+        <b>NestJS（默认）</b>：语料最大（Claude 开箱命中率最高）、<b>零锁定</b>、生态最全、内建 Kafka/NATS/gRPC 传输——适合"所有未来软件"的<b>可移植长期主干</b>。代价：infra 自接。<br>
+        <b>Encore.ts</b>：infra-from-code + 官方 ship <b>MCP server + ts_llm_instructions.txt + 自动生成 Claude/Cursor 规则</b>——<b>AI-native DX 最高、样板最少</b>。代价：Encore 模型/平台有引力（MPL-2.0 可自托管/eject）。<br>
+        <b>建议</b>：长期主干用 NestJS；某个全新服务想体验"AI 帮你把基建也写了"时，拿 Encore.ts 起一个真实服务试 DX。<br><br>
+        <b>🔖 决策状态（2026-06-27，未拍板）</b>：经 GPT-5.5 异构 2 轮对辩，事实已辩清（lock-in 有界 / 生态优势对本项目中和 / AI 速度优势机制合理但未独立证实），默认主干<b>暂未最终拍板</b>——用户暂倾向 NestJS（更稳），待实测后定。完整对辩记录见 <a href="DECISIONS.md">DECISIONS.md</a> · ADR-002。
+      </blockquote>
+    </section>
+
+    <section id="arch"><h2>二、架构分层（异构件用事件拼）</h2>
+      <div class="mermaid">
+flowchart TD
+    subgraph CORE["主栈 · TypeScript（你 90% 的软件）"]
+        A[NestJS 服务 A]
+        B[NestJS 服务 B]
+        C[Encore.ts 新服务]
+    end
+    subgraph GLUE["集成层 · 语言无关"]
+        BUS[(NATS/Kafka 事件总线)]
+        T[Temporal / Dapr Workflow<br/>Saga·长事务·补偿]
+    end
+    subgraph SAT["卫星系统（走集成，不在主栈）"]
+        ERP[ERPNext / Carbon<br/>开源 ERP]
+        ML[Python<br/>AI/数据/ML]
+        FE[前端 React/Vue · 移动 Swift/Kotlin]
+    end
+    A <--> BUS
+    B <--> BUS
+    C <--> BUS
+    A --> T
+    B --> T
+    ERP -- webhook/事件 --> BUS
+    ML -- 事件/REST --> BUS
+    BUS --> ML
+    FE -- tRPC/REST --> A
+    BUS -- 事件 --> ERP
+      </div>
+      <ul>
+        <li><b>主栈（TS）</b>承载业务/web/微服务——同语言、同约定、同 Claude Code 模板。</li>
+        <li><b>集成层（事件 + Temporal/Dapr）</b>把异构件松耦合拼起来。</li>
+        <li><b>卫星系统</b>（ERP/ML/前端/移动）用各自最佳工具，<b>经事件/API 接入</b>，不强塞 TS。</li>
+      </ul>
+    </section>
+
+    <section id="template"><h2>三、Agent-ready 项目模板（真正的复利）</h2>
+      <p>研究共识（Anthropic 官方 + Octoverse + Spotify）：<b>决定 Claude Code 表现的是"反馈回路"，不是框架。</b> 把下面固化成模板，每个新仓库复用。</p>
+      <h3>1. 仓库布局（Turborepo + pnpm）</h3>
+      <pre><code>repo/
+├── AGENTS.md            # 单一真相:命令/架构/约定(所有 agent 通用)
+├── CLAUDE.md            # 薄:引用 AGENTS.md + 仅 Claude 专属(权限/MCP/子目录)
+├── turbo.json           # typecheck / lint / test / build 任务图
+├── pnpm-workspace.yaml
+├── apps/                # 可部署服务(NestJS / Encore.ts)
+├── packages/
+│   └── contracts/       # 跨服务事件 & API 类型(端到端类型安全的根)
+└── .claude/
+    └── settings.json    # hooks:改完自动 typecheck;允许的命令</code></pre>
+      <h3>2. 硬反馈回路（agent 的 pass/fail 信号）</h3>
+      <ul>
+        <li><code>turbo typecheck</code> → <code>tsc --noEmit</code>（强类型门禁，写完当场暴露类型错）</li>
+        <li><code>turbo test</code> → <b>Vitest</b>（快、watch 自纠）</li>
+        <li><code>turbo lint</code> → ESLint + <code>eslint-plugin-deprecation</code>（<b>专治版本漂移</b>：AI 写弃用 API 当场报）</li>
+        <li><code>.claude/settings.json</code> 挂 <b>hook</b>：每次 Edit 后自动 typecheck（确定性强制，不靠 agent 自觉）</li>
+      </ul>
+      <h3>3. MCP（少而强，&lt;20k token）</h3>
+      <ul>
+        <li><b>LSP-MCP</b>（如 <a href="https://github.com/oraios/serena">Serena</a>）：符号级跨文件导航，monorepo 不迷路</li>
+        <li>数据库 MCP（只读 schema 内省）；用 Encore.ts 时它<b>自带 MCP server</b></li>
+      </ul>
+      <h3>4. AGENTS.md 写什么（无法从代码推断的）</h3>
+      <ul>
+        <li>怎么跑/测/建；架构约定（服务边界、事件命名、错误处理风格）</li>
+        <li>明确的"别做"：引新依赖先问、别改 <code>contracts/</code>（破坏跨服务契约）</li>
+      </ul>
+      <p class="text-sm" style="color:var(--muted)">来源：<a href="https://www.anthropic.com/engineering/claude-code-best-practices">Claude Code 官方最佳实践</a> · <a href="https://www.morphllm.com/agents-md-guide">AGENTS.md 指南</a></p>
+    </section>
+
+    <section id="erp"><h2>四、开源 ERP：集成，别重写</h2>
+      <p><b>关键认知</b>：ERP 是<b>它自己的全栈框架</b>——采用 ERP = 采用它的框架，<b>不是</b>建在你的 NestJS 上。<b>通过 webhook/事件把 ERP 接到你的事件总线，别用 TS 重写一个 ERP。</b></p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>选项</th><th>何时选</th><th>集成方式</th></tr></thead>
+        <tbody>
+          <tr><td><b>ERPNext / Frappe</b>（Python, GPL-3, ~36k★）</td><td>要成熟、真开源、功能全</td><td>自动 REST + webhook → 推到 NATS/Kafka，主栈消费</td></tr>
+          <tr><td><b>Carbon</b>（TypeScript, AGPL, ~2.1k★）</td><td>想和 TS 主栈同语言、可读源码</td><td>TS 同栈，事件经 Inngest/DB 订阅；但年轻/自托管难</td></tr>
+          <tr><td><b>自建轻 ERP 模块</b></td><td>需求很轻（几个模块）</td><td>直接在主栈（NestJS + Drizzle）建，别上整套 ERP</td></tr>
+        </tbody>
+      </table></div>
+      <p>⚠️ <b>避开</b>：Odoo Enterprise（open-core，AI 功能/Studio 付费 + XML 视图继承 AI 易翻车）、Axelor（BPMN low-code = AI 写代码的反面）。<br>
+      来源：<a href="https://github.com/frappe/erpnext">ERPNext</a> · <a href="https://www.odoo.com/documentation/19.0/legal/licenses.html">Odoo licenses</a> · <a href="https://github.com/crbnos/carbon">Carbon</a></p>
+    </section>
+
+    <section id="boundary"><h2>五、边界：什么<b>不该</b>塞进这套栈</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>域</th><th>用什么</th><th>为什么不强塞 TS</th></tr></thead>
+        <tbody>
+          <tr><td><b>AI / 数据 / ML</b></td><td>Python（FastAPI/FastStream + PyTorch）</td><td>语料+生态在 Python；经事件/REST 接入</td></tr>
+          <tr><td><b>前端 Web</b></td><td>React / Vue（可共享 TS 类型）</td><td>同语言不同关注点，独立演进</td></tr>
+          <tr><td><b>移动</b></td><td>Swift / Kotlin（或 RN 复用 TS）</td><td>原生体验；经 API 接入</td></tr>
+          <tr><td><b>重型流处理</b></td><td>Kafka Streams / Flink</td><td>专业流处理引擎</td></tr>
+          <tr><td><b>嵌入式 / 极致性能</b></td><td>Rust / Go</td><td>不是 TS 的战场</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="risk"><h2>六、反模式与风险</h2>
+      <ul>
+        <li><span class="pill pill-bad">❌ 一个框架锤所有钉子</span> 金锤子+单点失败；框架会死/转商业（Akka→BSL、MassTransit→商业）。→ 标准化语言+约定，框架可换。</li>
+        <li><span class="pill pill-warn">⚠️ 版本漂移</span> AI 倾向写旧版本 idiom（<a href="https://arxiv.org/html/2406.09834v1">实证 25–38% 补全用弃用 API</a>）。→ 锁版本、<code>eslint-plugin-deprecation</code>、MCP 喂当前文档。</li>
+        <li><span class="pill pill-warn">⚠️ Encore.ts 平台引力</span> MPL-2.0 可自托管但模型有黏性。→ 主干用 NestJS 保可移植。</li>
+        <li><span class="pill pill-warn">⚠️ Inngest 引擎 license</span> SDK Apache 但引擎 SSPL（3 年后转 Apache）。→ 要纯 OSS durable execution 用 <b>Temporal（MIT）</b>。</li>
+        <li><span class="pill pill-muted">⚠️ Drizzle/Zod 等仍快速演进</span> 锁次版本、升级前看 changelog。</li>
+      </ul>
+    </section>
+
+    <section id="firstweek"><h2>七、落地：第一周做什么</h2>
+      <ol>
+        <li><b>建模板仓库</b>：Turborepo + pnpm，放好 AGENTS.md + 薄 CLAUDE.md + turbo.json(typecheck/lint/test) + .claude/settings.json(typecheck hook)。</li>
+        <li><b>packages/contracts/</b>：用 Zod v4 定义第一批事件 & API 类型（端到端类型安全的根）。</li>
+        <li><b>第一个服务</b>：NestJS + Drizzle + Vitest，跑通 <code>turbo typecheck lint test</code>，确认 Claude Code 能靠这套回路自纠。</li>
+        <li><b>接事件总线</b>：起一个 NATS（docker），主栈发/收一条事件，验证 EDA 骨架。</li>
+        <li><b>（可选）Encore.ts 起第二个服务</b>，对比 infra-from-code 的 AI-native DX。</li>
+        <li><b>ERP 决策</b>：若确需，起一个 ERPNext（docker），用 webhook 把一条业务事件推进总线——验证"集成而非重写"。</li>
+      </ol>
+    </section>
+
+    <section id="meta"><h2>Metadata / 来源</h2>
+      <details open><summary>调研 Metadata</summary>
+        <ul class="text-sm mt-2">
+          <li><b>决策输入</b>：用户选定主力语言 = TypeScript（语言不限前提下综合最优——见上份语言/Claude Code 研究）</li>
+          <li><b>工具核实</b>：全部到 2026-06 当前版本+license（Node LTS / Turborepo 2.10 / Nx 23 / NestJS 11.1 / Encore.ts 1.57 MPL-2.0 / Drizzle 0.45 Apache / Zod v4 / tRPC v11 / Temporal TS 1.18 MIT / Inngest 引擎 SSPL·SDK Apache / Vitest）</li>
+          <li><b>置信度</b>：中高（版本/license 一手核实；"NestJS vs Encore"、"Drizzle vs Prisma"含取舍判断）</li>
+          <li><b>未做异构终审</b>：本蓝图是已终审上游报告的工程落地；如要对"NestJS vs Encore.ts"再跑一次 GPT-5.5 异构对辩可说</li>
+          <li><b>上游</b>：<a href="AI友好企业级微服务EDA框架-完整报告.html">框架选型完整报告（含 GPT-5.5 异构终审）</a></li>
+        </ul>
+      </details>
+      <details><summary>主要来源</summary>
+        <ul class="text-sm mt-2">
+          <li>框架：<a href="https://github.com/nestjs/nest">NestJS</a> · <a href="https://encore.dev/docs/ts">Encore.ts</a> · <a href="https://github.com/honojs/hono">Hono</a></li>
+          <li>数据/类型：<a href="https://github.com/drizzle-team/drizzle-orm">Drizzle</a> / <a href="https://www.bytebase.com/blog/drizzle-vs-prisma/">vs Prisma</a> · <a href="https://github.com/colinhacks/zod">Zod</a> · <a href="https://trpc.io/blog/announcing-trpc-v11">tRPC v11</a></li>
+          <li>EDA：<a href="https://github.com/temporalio/sdk-typescript">Temporal TS</a> · <a href="https://github.com/inngest/inngest">Inngest</a></li>
+          <li>工具链：<a href="https://github.com/vercel/turborepo/releases">Turborepo</a> · <a href="https://github.com/nrwl/nx">Nx</a> · <a href="https://www.sitepoint.com/vitest-vs-jest-2026-migration-benchmark/">Vitest vs Jest</a> · <a href="https://daily.dev/blog/javascript-runtimes-bun-vs-node-js-vs-deno-comparison/">运行时对比</a></li>
+          <li>Agent 工程化：<a href="https://www.anthropic.com/engineering/claude-code-best-practices">Claude Code 最佳实践</a> · <a href="https://www.morphllm.com/agents-md-guide">AGENTS.md</a> · <a href="https://github.com/oraios/serena">Serena LSP-MCP</a></li>
+          <li>ERP：<a href="https://github.com/frappe/erpnext">ERPNext</a> · <a href="https://www.odoo.com/documentation/19.0/legal/licenses.html">Odoo licenses</a> · <a href="https://github.com/crbnos/carbon">Carbon</a></li>
+          <li>语言证据：<a href="https://multi-swe-bench.github.io/">Multi-SWE-bench</a> · <a href="https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/">Octoverse 2025</a> · <a href="https://arxiv.org/html/2406.09834v1">弃用 API 实证</a></li>
+        </ul>
+      </details>
+    </section>
+
+    <footer class="text-xs mt-10 pt-4 border-t" style="color:var(--muted);border-color:var(--line)">
+      由 /survey skill 衍生 · 2026-06-27 · 工具版本/license 核实到 2026-06；标准化语言+约定+反馈回路，让框架可替换
+    </footer>
+  </main>
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad:true, theme:'neutral', flowchart:{ useMaxWidth:true } });
+  const obs = new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ const root=document.querySelector('[x-data]'); if(root && root.__x){ root.__x.$data.active=e.target.id; } } }); }, { rootMargin:'-80px 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

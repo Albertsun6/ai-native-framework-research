@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 友好的开源企业级微服务 + EDA 框架 — 调研与选型</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root { --ink:#1f2328; --muted:#656d76; --line:#d0d7de; --bg:#ffffff; --soft:#f6f8fa; --accent:#0969da; }
+  html { scroll-behavior:smooth; }
+  body { color:var(--ink); background:var(--bg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","PingFang SC",Helvetica,Arial,sans-serif; line-height:1.7; }
+  .prose h2 { font-size:1.5rem; font-weight:700; margin:2.2rem 0 .9rem; padding-bottom:.4rem; border-bottom:2px solid var(--line); scroll-margin-top:84px; }
+  .prose h3 { font-size:1.15rem; font-weight:650; margin:1.6rem 0 .6rem; color:#24292f; }
+  .prose p { margin:.7rem 0; }
+  .prose ul { margin:.6rem 0; padding-left:1.3rem; list-style:disc; }
+  .prose li { margin:.35rem 0; }
+  .prose code { background:var(--soft); padding:.12rem .35rem; border-radius:4px; font-size:.88em; }
+  .prose a { color:var(--accent); text-decoration:none; } .prose a:hover { text-decoration:underline; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th,td { border:1px solid var(--line); padding:.5rem .6rem; text-align:left; vertical-align:top; }
+  th { background:var(--soft); font-weight:650; position:sticky; top:0; }
+  tbody tr:hover { background:#f0f6ff; }
+  .tablewrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; margin:1rem 0; }
+  .tablewrap table { border:0; } .tablewrap th,.tablewrap td { border-left:0; border-right:0; }
+  .pill { display:inline-block; font-size:.72rem; font-weight:650; padding:.12rem .5rem; border-radius:999px; white-space:nowrap; }
+  .pill-ok { background:#dafbe1; color:#1a7f37; } .pill-warn { background:#fff8c5; color:#9a6700; } .pill-muted { background:#eaeef2; color:#57606a; } .pill-bad { background:#ffebe9; color:#cf222e; }
+  .toc a { display:block; padding:.25rem .5rem; color:var(--muted); font-size:.85rem; border-left:2px solid transparent; }
+  .toc a:hover { color:var(--accent); } .toc a.active { color:var(--accent); border-left-color:var(--accent); background:var(--soft); font-weight:600; }
+  .banner { background:#dafbe1; border:1px solid #1a7f37; border-radius:8px; padding:.9rem 1.1rem; margin:1.2rem 0; font-size:.9rem; }
+  details { border:1px solid var(--line); border-radius:8px; padding:.6rem .9rem; margin:1rem 0; background:var(--soft); }
+  summary { cursor:pointer; font-weight:650; }
+  .mermaid { background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:1rem; margin:1rem 0; text-align:center; }
+  blockquote { border-left:4px solid #d4a72c; background:#fffbea; margin:1rem 0; padding:.6rem 1rem; border-radius:0 6px 6px 0; font-size:.9rem; }
+  @media print { .no-print{display:none!important;} aside{display:none!important;} main{max-width:100%!important;} body{font-size:11pt;} }
+</style>
+</head>
+<body x-data="{ active:'q' }">
+
+<header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b" style="border-color:var(--line)">
+  <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center gap-3 flex-wrap">
+    <span class="font-bold text-[15px]">AI 友好 · 开源企业级微服务 + EDA 框架选型</span>
+    <span class="pill pill-ok">置信度：高</span>
+    <span class="pill pill-muted">2026-06-27</span>
+    <span class="pill pill-ok" title="cursor-agent 修复后补跑 GPT-5.5 异构终审，Refine→2轮辩论收敛">✓ 异构终审 Refine→收敛</span>
+    <button onclick="window.print()" class="ml-auto text-sm px-3 py-1 rounded border hover:bg-gray-50" style="border-color:var(--line)">🖨 打印 / PDF</button>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 flex gap-8">
+  <aside class="no-print hidden lg:block w-56 shrink-0">
+    <nav class="toc sticky top-20 py-4">
+      <div class="text-xs font-bold text-gray-400 uppercase mb-1 px-2">目录</div>
+      <a href="#q" :class="active==='q'&&'active'">研究问题</a>
+      <a href="#dim" :class="active==='dim'&&'active'">评估维度</a>
+      <a href="#tldr" :class="active==='tldr'&&'active'">核心结论 TL;DR</a>
+      <a href="#evidence" :class="active==='evidence'&&'active'">关键证据：类型→AI</a>
+      <a href="#candidates" :class="active==='candidates'&&'active'">候选清单（按语言）</a>
+      <a href="#secondary" :class="active==='secondary'&&'active'">次级候选与排除</a>
+      <a href="#matrix" :class="active==='matrix'&&'active'">对比矩阵</a>
+      <a href="#flow" :class="active==='flow'&&'active'">决策流程图</a>
+      <a href="#conflict" :class="active==='conflict'&&'active'">冲突分析/置信度</a>
+      <a href="#license" :class="active==='license'&&'active'">License 雷区</a>
+      <a href="#rec" :class="active==='rec'&&'active'">推荐</a>
+      <a href="#risk" :class="active==='risk'&&'active'">待验证风险</a>
+      <a href="#sources" :class="active==='sources'&&'active'">主要来源</a>
+      <a href="#debate" :class="active==='debate'&&'active'">Phase 6 辩论历史</a>
+      <a href="#meta" :class="active==='meta'&&'active'">调研 Metadata</a>
+    </nav>
+  </aside>
+
+  <main class="prose min-w-0 flex-1 py-6">
+    <h1 class="text-2xl font-extrabold mb-1">AI 友好的开源企业级微服务 + EDA 框架</h1>
+    <p class="text-sm" style="color:var(--muted)">调研 · 结构化对比 · 选型建议　|　口径：「AI 友好」= 便于 AI 编程助手（Claude/Copilot/Cursor）高准确率生成代码（已与用户确认）</p>
+
+    <div class="banner">
+      ✅ <b>HETEROGENEOUS REVIEW: COMPLETED</b>（cursor-agent 认证修复后补跑）<br>
+      GPT-5.5 异构终审 Round 1 给 <b>Refine + 5 点</b>，经 <b>2 轮辩论全部收敛</b>并并入本报告；其中 Lagom EOL 日期经 Round 2 换源核实为真。<b>结论已受独立模型交叉审查</b>，详见 <a href="#debate">§Phase 6 辩论历史</a>。
+    </div>
+
+    <section id="q"><h2>研究问题</h2>
+      <p>在「<b>开源 + 企业级 + 支持微服务 + 支持事件驱动架构(EDA) + 对 AI 编程助手友好</b>」约束下，有哪些开发框架？如何结构化对比并给出选型建议？覆盖 JVM / Node·TS / Go / .NET / Python 全部主流生态。</p>
+    </section>
+
+    <section id="dim"><h2>评估维度</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>#</th><th>维度</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>D1</td><td><b>AI 编程助手友好度</b></td><td>静态/强类型、约定一致、文档优良、训练语料广、脚手架/codegen、低隐式魔法</td></tr>
+          <tr><td>D2</td><td><b>微服务支持</b></td><td>服务发现/配置/网关/弹性/分布式追踪/gRPC+REST</td></tr>
+          <tr><td>D3</td><td><b>EDA / 消息支持</b></td><td>Kafka/RabbitMQ/Pulsar/NATS、事件总线、CQRS/Event Sourcing、Saga、Transactional Outbox</td></tr>
+          <tr><td>D4</td><td><b>企业级特性</b></td><td>安全、可观测(OTel)、事务、LTS、商业支持、合规</td></tr>
+          <tr><td>D5</td><td><b>生态成熟度</b></td><td>社区活跃度、star/贡献者、release 频率、生产采用</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="tldr"><h2>核心结论（TL;DR）</h2>
+      <ol class="list-decimal pl-6 space-y-1">
+        <li><b>没有「一个框架通吃」——先选语言，再选框架。</b> 跨语言硬规律决定 D1：<b>强静态类型显著提高 AI 生成代码正确率</b>（一手实证），但它是<b>强正因子、非单因果</b>（见下修正）。优先静态类型栈（JVM/TS/.NET/Go），Python 留给"API/数据为主、EDA 不重"。</li>
+        <li><b>AI 友好度 ≈ 类型 × 约定一致性 × 语料覆盖 × 版本稳定性 × 低魔法</b>。语料最广=Spring；最低魔法=Micronaut/Quarkus/Kratos(codegen)/.NET Aspire；TS 最优综合=NestJS。</li>
+        <li><b>EDA 两种路线</b>：①框架内消息抽象（Spring Cloud Stream / SmallRye / NestJS transports / Watermill / FastStream）；②<b>语言无关 runtime 把 EDA/Saga 下沉到 sidecar</b>（<b>Dapr</b> pub-sub+workflow、<b>Temporal</b> durable execution）——2024–26 上升趋势，与框架正交可叠加。</li>
+        <li><b>三个 license 雷区（AI 助手常因训练截点不知道）</b>：<span class="pill pill-bad">Akka→BSL</span> 用 Pekko；<span class="pill pill-bad">MassTransit v9→商业</span>（license key 须运行时可达）用 Wolverine；<span class="pill pill-warn">Restate/Inngest 引擎 source-available</span>，Temporal 核心才 MIT。</li>
+      </ol>
+    </section>
+
+    <section id="evidence"><h2>关键证据：为什么"强类型 + 强约定"= AI 友好</h2>
+      <p>本次唯一有<b>一手同行评审证据</b>的命题，也是 D1 打分支柱：</p>
+      <ul>
+        <li><b>PLDI 2025《Type-Constrained Code Generation with Language Models》</b> <span class="pill pill-ok">abstract 已核实</span>：type-constrained decoding <b>使编译错误减少「超过一半」、并显著提升功能正确率</b>。论文正文进一步报告：类型错误约占 LLM 失败程序的 <b>33.6%</b>、合法编译率由 9% 升至 <b>74.8%</b> <span class="pill pill-warn">具体数字为正文自述，未独立复核</span>。证据：<a href="https://arxiv.org/abs/2504.09246">arXiv:2504.09246</a> / <a href="https://dl.acm.org/doi/10.1145/3729274">ACM DOI</a></li>
+      </ul>
+      <blockquote>
+        <b>重要修正（经 GPT-5.5 异构终审接纳）</b>：「强类型 → AI 友好」是<b>强正因子，但非单因果/充分条件</b>。PLDI 证据来自 type-constrained decoding 在 TypeScript 子集任务上的结果，<b>不能外推为"所有静态类型企业框架都更易被 AI 正确生成"</b>。完整公式应是 <b>AI 友好 = 类型 × 约定一致性 × 语料覆盖 × 版本稳定性 × 低魔法 的共同作用</b>。<br>
+        <b>反向证据（版本漂移可压过语料/类型优势）</b>：一个独立 micro-benchmark 显示同一 Spring 任务在 <b>Boot 3.3.5 = 100%、Boot 4.0.6 = 0%</b>——模型沿用旧 Kafka idiom，新版本应用启动即失败。<span class="pill pill-warn">仅作 directional 示例：小 N、单任务、测试模型均为 Claude</span> 证据：<a href="https://github.com/tomas-samek/llm-framework-benchmark">tomas-samek/llm-framework-benchmark</a>
+      </blockquote>
+      <p><b>推论</b>：低"魔法"框架（编译期 DI / 显式 codegen）比重反射/自动装配更 AI 友好——AI 不必猜运行期隐式行为。这把 Micronaut/Quarkus、Kratos、.NET Aspire 在 D1 抬了一档（Spring 用语料体量扳回）。</p>
+    </section>
+
+    <section id="candidates"><h2>候选清单（按语言生态）</h2>
+      <h3>JVM（语料最广、企业级最厚）</h3>
+      <ul>
+        <li><b>Spring Boot + Spring Cloud + Cloud Stream + Modulith</b>（Apache-2.0）：微服务最全套；Cloud Stream 统一多 broker；<b>Modulith event publication registry</b>（⚠️ 原生 externalization <b>≠ 完整 outbox</b>，官方明确"lacks critical features...from actual outbox"，需配 Namastack/JobRunr，2.1+）。语料第一，但魔法多。</li>
+        <li><b>Quarkus</b>（Apache-2.0）：编译期 DI、SmallRye Reactive Messaging、Red Hat 背书、低魔法。</li>
+        <li><b>Micronaut</b>（Apache-2.0）：<b>无反射 = JVM 最低魔法</b>、最可预测；语料最小。</li>
+        <li><b>Axon</b>（Apache-2.0）：<b>CQRS/ES/Saga 一站式</b>，EDA 最专门。<b>Eventuate</b>：Outbox + Saga 专门库。<b>Apache Pekko</b>（Apache-2.0）：Akka 开源 fork（Akka 已 BSL）。</li>
+      </ul>
+      <h3>Node.js / TypeScript</h3>
+      <ul>
+        <li><b>NestJS</b>（MIT, 76k★）：<b>TS-first + 强约定 + CLI 脚手架 → AI 命中率高</b>；内建 Kafka/RabbitMQ/NATS/gRPC 传输 + @nestjs/cqrs。装饰器有魔法。</li>
+        <li><b>Encore.ts</b>（MPL-2.0）：infra-from-code、原生 Pub/Sub、<b>自带 ~32KB LLM 指令文件 + MCP</b>，显式为 AI 设计；新、语料小。<b>Moleculer</b>（MIT）：action 默认不类型检查。</li>
+      </ul>
+      <h3>Go</h3>
+      <ul>
+        <li><b>Kratos</b>（MIT, 25.8k★）：<b>protobuf codegen + HTTP/gRPC</b>，对 AI 极友好。<b>Go-Micro</b>（22.8k★）活跃。<b>Watermill</b>（MIT, 9.8k★）：<b>EDA 专用库</b>。<b>Encore(Go)</b>（MPL-2.0）。⚠️ <b>Go-Kit</b> 约 2024-07 半停滞。</li>
+      </ul>
+      <h3>.NET / C#</h3>
+      <ul>
+        <li><b>ASP.NET Core + .NET Aspire</b>（MIT）：<b>Aspire（2024 GA）= 云原生编排 + 发现 + OTel</b>，强约定 AI 友好。⚠️ <b>定位校正</b>：Aspire 主增强<b>本地开发编排/遥测</b>，生成 Compose/K8s/Bicep 清单但<b>不替代生产 K8s/平台编排</b>；Auth/YARP 待补。</li>
+        <li><b>Wolverine</b>（MIT）<b>不止消息层</b>——含 durable messaging、transactional inbox/outbox、saga persistence，可作较完整 .NET EDA 框架。⚠️ <b>MassTransit v9 转商业</b>（v8 补丁至 2026 底，license key 须运行时可达）；NServiceBus 一直商业。</li>
+      </ul>
+      <h3>Python</h3>
+      <ul>
+        <li><b>FastAPI</b>（MIT）：Pydantic 类型 + 文档 + 海量语料，写 API 极友好；偏 API 非完整 EDA 栈。</li>
+        <li><b>FastStream</b>（Apache-2.0）：现代 EDA（<b>Kafka/RabbitMQ/NATS/Redis/MQTT</b> 多 broker + AsyncAPI + FastAPI 插件），<b>取代已废弃的 Faust</b>。Python 强类型为运行期 → 编译期维度逊于 JVM/TS/.NET/Go。</li>
+      </ul>
+      <h3>语言无关运行时层（正交可叠加）</h3>
+      <ul>
+        <li><b>Dapr</b>（Apache-2.0, <b>CNCF 已毕业</b>, v1.18）：sidecar = pub/sub + state + 调用 + Workflow(Saga) + secrets，6+ SDK；声明式 API → AI 友好。⚠️ v1.18 runtime 语义仍在演进，按当前版本文档落地。</li>
+        <li><b>Temporal</b>（MIT 核心）：durable execution 取代手写 Saga/状态机；需 server+DB。<b>NATS/JetStream</b>（Apache-2.0）：内置持久化/流引擎，Kafka/Pulsar 轻量替代。⚠️ <b>Restate/Inngest 引擎 source-available</b>。</li>
+      </ul>
+    </section>
+
+    <section id="secondary"><h2>次级候选与排除理由（GPT-5.5 终审补充）</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>框架</th><th>语言/生态</th><th>为何未进主矩阵 / 处置</th></tr></thead>
+        <tbody>
+          <tr><td><b>Helidon</b>（Apache-2.0, Oracle）</td><td>Java/MicroProfile</td><td>合格次级候选：MicroProfile + health/metrics/tracing + Reactive Messaging/Kafka；语料/采用低于 Spring/Quarkus</td></tr>
+          <tr><td><b>Orleans</b>（MIT, Microsoft）</td><td>.NET Actor</td><td>actor 模型 + 事件溯源（JournaledGrain）；有状态 EDA 强备选，定位不同于 Aspire/ASP.NET</td></tr>
+          <tr><td><b>Vert.x</b>（Eclipse）</td><td>JVM</td><td>官方自述"toolkit, not a framework"——不宜与 Spring/NestJS 同类打分</td></tr>
+          <tr><td><b>Ktor</b>（Apache-2.0, JetBrains）</td><td>Kotlin</td><td>协程异步框架；Kafka 非核心内置、靠社区插件，轻量候选</td></tr>
+          <tr><td><b>Phoenix / BEAM</b></td><td>Elixir</td><td>EDA/实时极强（Phoenix PubSub）；但 AI 语料与企业微服务主流性弱于 JVM/.NET/TS</td></tr>
+          <tr><td><b>Lagom</b>（Lightbend）</td><td>JVM</td><td>❌ <b>不推荐新项目</b>：官方 README 明确"only receive security patches <b>until July 1, 2024</b>"= 已 EOL</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="matrix"><h2>结构化对比矩阵</h2>
+      <p class="text-sm" style="color:var(--muted)">评分 1–5（5 最佳），✓=同档最优之一；综合分 = 五维加权均值（D1/D3 ×1.2 归一），仅供排序。Dapr/Temporal 单列。分数对语料体量+版本稳定性敏感。</p>
+      <h3>A. 完整框架（可独立承载业务）</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>框架（栈）</th><th>D1 AI友好</th><th>D2 微服务</th><th>D3 EDA</th><th>D4 企业级</th><th>D5 成熟度</th><th>综合</th></tr></thead>
+        <tbody>
+          <tr><td><b>Spring Boot/Cloud (+Modulith/Stream)</b> [JVM]</td><td>4</td><td>5 ✓</td><td>4 ⚠️outbox需provider</td><td>5 ✓</td><td>5 ✓</td><td><b>4.6</b></td></tr>
+          <tr><td><b>.NET Aspire + ASP.NET Core (+Wolverine)</b></td><td>4.5 ✓</td><td>4.5</td><td>4</td><td>4.5</td><td>4</td><td><b>4.3</b></td></tr>
+          <tr><td><b>NestJS</b> [Node/TS]</td><td>4.5 ✓</td><td>4</td><td>4</td><td>4</td><td>4.5</td><td><b>4.2</b></td></tr>
+          <tr><td><b>Quarkus</b> [JVM]</td><td>4</td><td>4</td><td>4</td><td>4</td><td>4</td><td><b>4.0</b></td></tr>
+          <tr><td><b>Micronaut</b> [JVM]</td><td>4.5 ✓</td><td>4</td><td>3.5</td><td>4</td><td>3.5</td><td><b>3.9</b></td></tr>
+          <tr><td><b>Kratos + Watermill</b> [Go]</td><td>4</td><td>4</td><td>4</td><td>3.5</td><td>4</td><td><b>3.9</b></td></tr>
+          <tr><td><b>Encore (TS/Go)</b> [新]</td><td>4.5 ✓</td><td>4</td><td>4</td><td>3</td><td>3</td><td><b>3.7</b></td></tr>
+          <tr><td><b>Axon Framework</b> [JVM·EDA专精]</td><td>3</td><td>3</td><td>5 ✓</td><td>4</td><td>3</td><td><b>3.6</b></td></tr>
+          <tr><td><b>FastAPI + FastStream</b> [Python]</td><td>4</td><td>3</td><td>4 ↑</td><td>3.5</td><td>4</td><td><b>3.7</b></td></tr>
+        </tbody>
+      </table></div>
+      <h3>B. 叠加层运行时（与任一框架组合）</h3>
+      <div class="tablewrap"><table>
+        <thead><tr><th>运行时</th><th>D1</th><th>D2</th><th>D3 EDA</th><th>D4</th><th>D5</th><th>定位</th></tr></thead>
+        <tbody>
+          <tr><td><b>Dapr</b> [polyglot, Apache-2.0]</td><td>4</td><td>4.5</td><td>4.5 ✓</td><td>4.5</td><td>4</td><td>把 EDA/微服务横切能力下沉到 sidecar；多语言首选叠加层</td></tr>
+          <tr><td><b>Temporal</b> [polyglot, MIT 核心]</td><td>4</td><td>3.5</td><td>4.5 ✓</td><td>4.5</td><td>4</td><td>复杂长流程/补偿事务的可靠执行层</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="flow"><h2>决策流程图</h2>
+      <div class="mermaid">
+flowchart TD
+    A[开始选型] --> B{团队主语言?}
+    B -->|JVM| C[Spring Boot/Cloud<br/>语料第一·企业级最厚]
+    B -->|.NET| D[ASP.NET Core + .NET Aspire<br/>消息用 Wolverine 不用 MassTransit v9]
+    B -->|Node/TS| E[NestJS<br/>TS-first·约定强]
+    B -->|Go| F[Kratos + Watermill<br/>protobuf codegen 对 AI 友好]
+    B -->|Python 且 EDA 不重| G[FastAPI + FastStream]
+    C --> H{重事件溯源/CQRS?}
+    H -->|是| I[加 Axon Framework]
+    H -->|否| J{复杂长流程/补偿事务?}
+    D --> J
+    E --> J
+    F --> J
+    J -->|是| K[叠加 Temporal 或 Dapr Workflow]
+    J -->|否| L{多语言/想把 EDA 移出业务码?}
+    K --> M[完成]
+    L -->|是| N[叠加 Dapr<br/>pub-sub + state + workflow]
+    L -->|否| M
+    N --> M
+    G --> M
+    O[先过 License 雷区] -.硬合规前置.-> A
+      </div>
+    </section>
+
+    <section id="conflict"><h2>冲突分析与置信度（ACH-lite）</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>命题</th><th>判定</th><th>置信度</th></tr></thead>
+        <tbody>
+          <tr><td>「Spring 最 AI 友好」vs「低魔法框架更 AI 友好」</td><td>两轴权衡：Spring 赢语料体量，Micronaut/Quarkus/Kratos 赢低隐式行为；版本漂移可反转</td><td><span class="pill pill-warn">中高</span></td></tr>
+          <tr><td>强类型 → AI 代码更对（限定"强正因子非充分条件"）</td><td>核心「编译错误减半」PLDI abstract 证实；33.6%/74.8% 正文自述；版本漂移为 directional 反证</td><td><span class="pill pill-ok">高</span></td></tr>
+          <tr><td>Dapr/Temporal 正改变 EDA 做法</td><td>多独立来源交叉印证；采用率数字出自商用方需打折</td><td><span class="pill pill-warn">中高</span></td></tr>
+          <tr><td>license 三雷区（含 MassTransit 运行时 key）</td><td>官方 FAQ/InfoQ/ASF/HN 多源；Akka $25M + MassTransit v9 + 运行时 key 已一手核实</td><td><span class="pill pill-ok">高</span></td></tr>
+          <tr><td>Encore 是 AI 辅助开发标杆</td><td>主要来自 Encore 自家文章，"标杆"属自利表述</td><td><span class="pill pill-muted">低</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="license"><h2>License 雷区（决策关键）</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>项目</th><th>变化</th><th>对"开源选型"的影响</th></tr></thead>
+        <tbody>
+          <tr><td><b>Akka</b></td><td>2022-09 转 <b>BSL v1.1</b>（营收/预算 >$25M 须付费，3 年回退 Apache），2.6.x EOL</td><td><b>不再开源</b>；用 <b>Apache Pekko</b>（ASF 顶级项目）</td></tr>
+          <tr><td><b>MassTransit</b></td><td><b>v9（2025-04）转商业</b>；v8 补丁仅到 2026 底；<b>v9 license key 须运行时可达</b>（任何执行 MassTransit 的机器/容器/CI）</td><td>.NET 新开源项目改用 <b>Wolverine/Rebus/Brighter</b>；NServiceBus 一直商业</td></tr>
+          <tr><td><b>Restate / Inngest</b></td><td>引擎 <b>source-available / BSL</b>（NOASSERTION）</td><td>要"完全可自托管 OSS"优先 <b>Temporal（MIT 核心）</b></td></tr>
+          <tr><td><b>Lagom</b></td><td>官方 README：security patches <b>only until 2024-07-01</b>，之后无补丁 = EOL</td><td>新项目不要选；JVM 选 Spring/Quarkus/Micronaut/Pekko</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="rec"><h2>推荐</h2>
+      <p><b>结论</b>：先按团队语言定栈，再按"是否事件溯源/复杂编排"决定叠加层。最稳的 AI 友好组合 = <b>Spring（JVM）/ .NET Aspire+Wolverine（.NET）/ NestJS（TS）/ Kratos+Watermill（Go）</b> 任选其一，<b>普遍叠加 Dapr 或 Temporal 承接 EDA/Saga</b>；Python 仅在"API/数据为主、EDA 不重"时用 FastAPI+FastStream。</p>
+      <ol class="list-decimal pl-6 space-y-1">
+        <li><b>JVM 团队 / 要 AI 命中率最高</b> → <b>Spring Boot + Spring Cloud</b>（+Modulith 事件，完整 outbox 配 Namastack/JobRunr / Cloud Stream 多 broker）。事件溯源重 → 加 <b>Axon</b>。</li>
+        <li><b>.NET 团队</b> → <b>ASP.NET Core + .NET Aspire</b> + <b>Wolverine(MIT，含 outbox/saga)</b>，<b>不要新上 MassTransit v9</b>。Aspire 偏本地编排、不替代生产 K8s。</li>
+        <li><b>Node/TS 团队</b> → <b>NestJS</b>；大型 EDA 叠 Dapr/Temporal。</li>
+        <li><b>Go 团队 / 重 gRPC</b> → <b>Kratos + Watermill</b>，或 <b>Encore(Go)</b>。</li>
+        <li><b>多语言 / 想把 EDA 移出业务码</b> → 任意框架 <b>+ Dapr</b> 或 <b>+ Temporal</b>。</li>
+        <li><b>Python 且 EDA 不重</b> → <b>FastAPI + FastStream</b>；重型 EDA 别把 Python 当主力。</li>
+      </ol>
+      <p><b>适用条件 / 何时重评</b>：① "开源"硬合规 → 先过 License 雷区；② 无强类型经验或坚持 Python → D1 收益打折，需更强测试/CI；③ "复杂长流程+补偿事务"为核心 → 叠加层价值高于框架选择本身；④ 框架新发 major 版本 → 警惕 AI 写旧版本 idiom。</p>
+      <p><b>置信度</b>：<span class="pill pill-ok">高</span>（~25 独立来源 + 1 篇一手论文 + 多源 license 交叉 + <b>GPT-5.5 异构终审 2 轮收敛</b>，主方向获独立模型 concur；残留 partial：版本漂移 benchmark 仅 directional、PLDI 具体数字未独立复核）。</p>
+    </section>
+
+    <section id="risk"><h2>待验证风险</h2>
+      <ul>
+        <li>☐ <b>"低魔法 &gt; 高语料"权衡</b>：建议用真实任务跑 Copilot/Cursor pass@k 对比（Spring vs Micronaut/Quarkus）实测。</li>
+        <li>☐ <b>版本漂移拖累 AI 命中率</b>：AI 倾向写"旧版本 idiom"，新 major 版本后命中率可能骤降（Spring Boot 3→4 的 Kafka idiom）——优先版本稳定/向后兼容好的栈，对新版本加强测试与 lint。</li>
+        <li>☐ <b>PLDI 33.6%/74.8%</b>：核心结论已证实，精确数字来自正文未独立复核，引用前回查。</li>
+        <li>☐ <b>.NET Aspire 定位与成熟度</b>：强在本地编排/遥测，<b>不替代生产 K8s</b>；GA 不久，Auth/YARP/多服务版本冲突需在你的规模验证。</li>
+        <li>☐ <b>Dapr/Temporal 采用率</b>：百分比出自商用方，需中立来源复核；Dapr runtime 语义持续演进（v1.18）。</li>
+        <li>☐ <b>EDA 一致性细节</b>：各框架"支持 EDA"≠ 等价一致性（Spring Modulith 原生 ≠ 完整 outbox）；落地前做 Outbox/去重/分区顺序专项验证。</li>
+      </ul>
+    </section>
+
+    <section id="sources"><h2>主要来源</h2>
+      <details open><summary>一手 / 高质量（High，含 GPT-5.5 终审新增并已核实的来源）</summary>
+        <ul class="text-sm mt-2">
+          <li><a href="https://arxiv.org/abs/2504.09246">PLDI 2025: Type-Constrained Code Generation</a> / <a href="https://dl.acm.org/doi/10.1145/3729274">ACM DOI</a>（以 arXiv 为准） · <a href="https://github.com/tomas-samek/llm-framework-benchmark">版本漂移 benchmark（directional）</a></li>
+          <li><a href="https://github.com/dapr/dapr">Dapr</a> / <a href="https://blog.dapr.io/posts/2026/06/10/dapr-v1.18-is-now-available/">v1.18</a> · <a href="https://github.com/nestjs/nest">NestJS</a> · <a href="https://github.com/go-kratos/kratos">Kratos</a> / <a href="https://github.com/ThreeDotsLabs/watermill">Watermill</a> · <a href="https://github.com/dotnet/aspire">.NET Aspire</a> / <a href="https://github.com/JasperFx/wolverine/blob/main/docs/guide/durability/index.md">Wolverine durability</a> · <a href="https://github.com/AxonIQ/AxonFramework">Axon</a></li>
+          <li><a href="https://akka.io/bsl-license-faq">Akka BSL FAQ</a> / <a href="https://github.com/apache/pekko">Apache Pekko</a> / <a href="https://www.globenewswire.com/news-release/2024/05/16/2883480/17401/en/Apache-Software-Foundation-Announces-New-Top-Level-Project-Apache-Pekko.html">ASF 公告</a> · <a href="https://masstransit.massient.com/configuration/license">MassTransit v9 license（运行时 key）</a> · <a href="https://raw.githubusercontent.com/lagom/lagom/main/README.md">Lagom EOL</a></li>
+          <li><a href="https://docs.spring.io/spring-modulith/reference/events.html">Spring Modulith Events（原生≠完整 outbox）</a> · <a href="https://quarkus.io/">Quarkus</a> · <a href="https://micronaut.io/">Micronaut</a> · <a href="https://helidon.io/docs/v4/about/introduction">Helidon</a> · <a href="https://learn.microsoft.com/en-us/dotnet/orleans/grains/event-sourcing/">Orleans 事件溯源</a> · <a href="https://docs.nats.io/nats-concepts/jetstream">NATS JetStream</a></li>
+        </ul>
+      </details>
+      <details><summary>社区 / 经验 + 对比趋势（High–Med，含厂商自利已打折）</summary>
+        <ul class="text-sm mt-2">
+          <li><a href="https://news.ycombinator.com/item?id=43565690">MassTransit 转商业 (HN)</a> / <a href="https://www.milanjovanovic.tech/blog/mediatr-and-masstransit-going-commercial-what-this-means-for-you">影响分析</a> / <a href="https://jeremydmiller.com/2025/07/11/critter-stack-futures-for-the-rest-of-2025/">Critter Stack 路线</a></li>
+          <li><a href="https://www.getyourguide.careers/posts/getyourguides-clickstream-data-collector-a-move-from-akka-to-pekko">GetYourGuide: Akka→Pekko 迁移</a> · <a href="https://www.kai-waehner.de/blog/2025/06/05/the-rise-of-the-durable-execution-engine-temporal-restate-in-an-event-driven-architecture-apache-kafka/">Durable Execution + Kafka</a></li>
+          <li><a href="https://www.logicmonitor.com/blog/quarkus-vs-spring">Quarkus vs Spring</a> · <a href="https://softwaremill.com/comparing-java-frameworks-for-cloud-native-environments/">Java 框架对比</a> · <a href="https://www.diagrid.io/blog/the-state-of-dapr-2025-report">State of Dapr 2025</a> · <a href="https://github.com/ag2ai/faststream">FastStream</a> · <a href="https://encore.dev/articles/best-frameworks-ai-assisted-development">Encore AI 准则</a> / <a href="https://reflex.dev/blog/best-web-frameworks-ai-generated-code/">Reflex</a></li>
+        </ul>
+      </details>
+    </section>
+
+    <section id="debate"><h2>Phase 6 辩论历史（GPT-5.5 异构终审）</h2>
+      <details open><summary>Round 1：verdict = Refine（5 点）+ 主 agent 判断矩阵</summary>
+        <div class="tablewrap mt-2"><table>
+          <thead><tr><th>建议</th><th>主 agent 立场</th><th>论据 / 证据</th></tr></thead>
+          <tbody>
+            <tr><td>① 补"次级候选与排除"段</td><td><span class="pill pill-ok">accept</span></td><td>各官方页核实定位合理，提升完整性</td></tr>
+            <tr><td>②a Spring Modulith 原生 ≠ 完整 outbox</td><td><span class="pill pill-ok">accept</span></td><td>WebFetch 核实官方"lacks critical features...from actual outbox"</td></tr>
+            <tr><td>②b FastStream D3 3.5→4</td><td><span class="pill pill-ok">accept</span></td><td>多 broker+AsyncAPI+FastAPI 插件；综合 3.6→3.7</td></tr>
+            <tr><td>③ "强类型→AI友好"降为强但非充分 + 版本漂移反例</td><td><span class="pill pill-ok">accept</span> / <span class="pill pill-warn">partial</span></td><td>重构合理；benchmark 真实但 directional、小 N、Claude-only</td></tr>
+            <tr><td>④ Aspire 定位精确化 + Wolverine 加强</td><td><span class="pill pill-ok">accept</span></td><td>Aspire 主增强本地编排不替代生产 K8s；Wolverine 含 outbox/saga</td></tr>
+            <tr><td>⑤ 补近期风险（MassTransit 运行时 license / Dapr v1.18 / JetStream）</td><td><span class="pill pill-ok">accept</span></td><td>WebFetch 核实 MassTransit "license key must be accessible at runtime"</td></tr>
+            <tr><td>①-子 Lagom "EOL 2024-07-01"</td><td><span class="pill pill-bad">refute (unsupported)</span> → R2</td><td>评审 R1 引用的 changelog 页 WebFetch <b>未证实</b>该日期</td></tr>
+          </tbody>
+        </table></div>
+      </details>
+      <details><summary>Round 2：GPT-5.5 rebuttal + 主 agent 二轮判断 → 收敛</summary>
+        <div class="tablewrap mt-2"><table>
+          <thead><tr><th>建议</th><th>GPT-5.5 二轮反驳</th><th>主 agent</th><th>论据</th></tr></thead>
+          <tbody>
+            <tr><td>Lagom EOL 日期</td><td><b>换源</b>：GitHub main README "only receive security patches until July 1, 2024"</td><td><span class="pill pill-ok">让步→accept</span></td><td>WebFetch 复核 raw README 证实；评审换对了源，撤回 refute</td></tr>
+            <tr><td>版本漂移 benchmark 强度</td><td>同意作为 directional 示例（repo 三模型表有 scaffold confound，clean run 仍小 N）</td><td><span class="pill pill-warn">维持 partial（双方同档）</span></td><td>双方一致：directional 收录、不升硬证据</td></tr>
+          </tbody>
+        </table></div>
+        <p class="text-sm mt-2"><b>收敛</b>：Round 2 双方同档 → finalize，无需 Round 3 / 人类裁决。cursor-agent 调用 2 次（≤3）。</p>
+      </details>
+    </section>
+
+    <section id="meta"><h2>调研 Metadata</h2>
+      <details><summary>方法学 · 质量门禁结果</summary>
+        <ul class="text-sm mt-2">
+          <li><b>Heterogeneous review</b>: ✅ COMPLETED — Phase 2 当时降级 3 Claude（cursor-agent exit 65 auth）；Phase 6 异构终审已于修复后补跑（GPT-5.5）</li>
+          <li><b>Phase 2.5 Reflection</b>: 5/5 子问题覆盖；关键 claim 均 ≥2 独立来源；vendor 数字打折 → 追搜：No</li>
+          <li><b>Phase 5.5 Citation Health</b> — Layer A: 33 URLs / 30 ok(91%) / 2 dead(6%) → PASS（dead 已删）；Layer B: 5 抽样 → 4 supported + 1 partial + 0 not-supported → PASS。<b>Verdict: PASS</b></li>
+          <li><b>Phase 6 verdict</b>: Refine → 2 轮辩论收敛；无需人类裁决</li>
+          <li><b>人类介入</b>: 1 次（澄清"AI 友好"= 便于 AI 编程助手开发；语言不限）</li>
+          <li><b>置信度</b>: 高（~25 来源 + 1 篇一手论文 + 多源 license 交叉 + GPT-5.5 异构终审收敛）</li>
+        </ul>
+      </details>
+    </section>
+
+    <footer class="text-xs mt-10 pt-4 border-t" style="color:var(--muted);border-color:var(--line)">
+      由 /survey skill 生成 · 2026-06-27 · 已含 GPT-5.5 异构终审（Refine→2 轮辩论收敛）
+    </footer>
+  </main>
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad:true, theme:'neutral', flowchart:{ useMaxWidth:true } });
+  const obs = new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ const root=document.querySelector('[x-data]'); if(root && root.__x){ root.__x.$data.active=e.target.id; } } }); }, { rootMargin:'-80px 0px -70% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
